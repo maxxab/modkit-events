@@ -112,3 +112,4 @@
 - **events:** apply canonical Python formatting ([6b23651a3c7b](https://github.com/maxxab/modkit-events/commit/6b23651a3c7bd53e8b50a0c188c2e018eeec39b2))
 - **persistence:** normalize imports and retain module aliases ([4fd1829f2e66](https://github.com/maxxab/modkit-events/commit/4fd1829f2e66ba7afcd767fd3a21953cb62fc340))
 - **events:** integrate current candidate and native workflow ([e0332a579bce](https://github.com/maxxab/modkit-events/commit/e0332a579bced568cc2accd8ea0b968a97a618f1))
+- **runner:** opt in modkit-events to project-local issue work ([41652e7b17f0](https://github.com/maxxab/modkit-events/commit/41652e7b17f0d6829cb24a76398c263521dee593))
