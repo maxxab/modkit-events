@@ -74,6 +74,7 @@
 - **qualification:** record corrected installation ABI evidence ([e1bbde2dd2e6](https://github.com/maxxab/modkit-events/commit/e1bbde2dd2e6232fdc9f43a84dfc6392c65dc97a))
 - **qualification:** record verified PostgreSQL installation checks ([54adbffbe1de](https://github.com/maxxab/modkit-events/commit/54adbffbe1de29043ffaedd4e111cccde930929f))
 - **qualification:** reconcile published Events and Workers gates ([575ae83e0a66](https://github.com/maxxab/modkit-events/commit/575ae83e0a66d1c2fd1f04ba6e454cdca681f09f))
+- **runner:** document project-local setup and issue listing ([5b4cd2e0de21](https://github.com/maxxab/modkit-events/commit/5b4cd2e0de21febec5f52785582d07d78e5d8e41))
 
 ### Testing
 
