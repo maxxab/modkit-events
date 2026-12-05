@@ -319,6 +319,24 @@ Workers package or an explicit Workers source `PYTHONPATH`. Unselected companion
 cases skip; selected missing or broken imports fail. Events-only checks remain
 active. Source tests do not substitute for the remaining real-driver proof.
 
+## Agent Runner
+
+Set `PROJECT` to the absolute path to the Git checkout root. To prepare the
+project with the reviewed Agent Runner release, run the setup command below.
+
+```sh
+uvx --from "maxxab-agent-runner==0.1.0rc8" agent-runner setup --project "$PROJECT"
+```
+
+To list GitHub issues before selecting work, run this read-only command.
+
+```sh
+"$PROJECT/.agent-runner/venv/bin/agent-runner" issues --project "$PROJECT" --from-chat
+```
+
+Live work requires a clean checkout, a committed `.agent-runner/automation.json`,
+and an open GitHub issue selected by the owner.
+
 ## Development and verification
 
 ```sh
