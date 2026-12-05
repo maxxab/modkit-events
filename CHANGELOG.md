@@ -76,6 +76,7 @@
 - **qualification:** reconcile published Events and Workers gates ([575ae83e0a66](https://github.com/maxxab/modkit-events/commit/575ae83e0a66d1c2fd1f04ba6e454cdca681f09f))
 - **runner:** document project-local setup and issue listing ([5b4cd2e0de21](https://github.com/maxxab/modkit-events/commit/5b4cd2e0de21febec5f52785582d07d78e5d8e41))
 - **events:** record E27 source review evidence ([0c94d43bc2ed](https://github.com/maxxab/modkit-events/commit/0c94d43bc2eda5b3a4a77ae53165ed3c4484b12c))
+- **events:** record E27 post-commit acceptance ([7aaac4e09968](https://github.com/maxxab/modkit-events/commit/7aaac4e0996852a01c333f10d645fdd7bfccbfb9))
 
 ### Testing
 
