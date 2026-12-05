@@ -32,7 +32,7 @@ The immutable operation is the original result authority; no unbounded history s
 - [x] Run affected pure/source checks and inspect actual changed bytes.
 - [x] Independently review source plus fresh isolated fixture/runner and no-E10 graph.
 - [x] Execute only accepted fresh sequential runtime; independent QA and exact cleanup acceptance.
-- [ ] Update final evidence and obtain independent current-byte acceptance.
+- [x] Update final evidence and obtain independent current-byte acceptance.
 - [ ] Commit locally after explicit index release; separate coordinator-generated changelog.
 
 ## Verified outcomes and remaining limits
@@ -47,3 +47,21 @@ Cleanup independently confirmed actual container exit0, no OOM/error and clean s
 Concurrency is NOT_RUN. In particular, same-event repeat and cross-event operation-ID unique waits are source-reviewed, not runtime-qualified. No E10, lawful E31/E32 producer, provider proof/durability, broader native/ORM/Workers, full migration/grant/install or release qualification follows.
 
 Full package remains NOT_READY. This is the28th authored operation of34, not28 qualified operations. E11/E12/E13/E31/E32/E33, original A-O and final ERP retirement gates remain open.
+
+## Independent current-byte review receipt — 2026-11-17
+
+Reviewer `/root/e27_current_byte_review` (GPT-6 Astra, Medium) independently accepted the current E27 source with no blocking source findings. At review time, the read-only review was bound to clean `main` at `867ac9229fdbca24faaf4335ff725fa410894e27`.
+
+Reviewed file identities at review completion, before this receipt and the related README clarification were added:
+
+- `src/modkit_events/persistence/sql/0001_initial.sql` — SHA-256 `e01cf1b87f5e71e463393f86450b3abea67a4c710e14737ec1c839be41ae1c2d`
+- `tests/test_publication_reconciliation_sql.py` — SHA-256 `1e7ed928efd4a37c85c018f7a1c6e5b1b583fc0ad9efcd037932c7687480a418`
+- `docs/sql-candidates/e27-publication-reconciliation/README.md` — SHA-256 `99b095336e9588c811ac502884b7d05a300e883c7158862f7cef665d1d4b0875`
+
+The documentation update changed only the README among those three reviewed paths; its post-update SHA-256 is `8b84b2bbdc20a348d2617053cb6960b66ef6d07a485ab1f53a4f332c0e544a77`. The SQL and test hashes remain unchanged. The reviewer did not review this later documentation-only clarification.
+
+The reviewer traced E27, E28 validation, operation/history constraints, catalog ABI and source guards. It accepted input validation, complete persisted-preimage validation, original-result repeats, exact request conflicts, revision-overflow refusal, insertion-winner mutation and atomic history preservation. Evidence relied on current source inspection and the existing records above: 126 focused E24–E27/pure-contract tests, 20 earlier E27/G2 checks, and bounded sequential runtime evidence. These are historical results; no tests or runtime actions were repeated for this review.
+
+Prefix limitation: E27 implementation commit `a46e5f4` preserved the preceding 352,460-byte SQL prefix at that snapshot. The current complete migration no longer preserves that prefix byte-for-byte because later changes, including `e97efff`, modified `_json_to_j` to materialize bounded replay input. The reviewer verified that E27's function and revoke bytes remain unchanged from `a46e5f4`; this is not a claim of current whole-migration prefix identity.
+
+Concurrency remains NOT_RUN. This acceptance does not establish provider truth/durability, installation, complete migration/grant qualification, release qualification or live readiness. Historical UNKNOWNs and consumed scopes were not replayed or changed. No index release, staging, commit or push was performed. The separate checklist item above for local commit after explicit index release remains open.
