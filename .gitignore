@@ -10,6 +10,9 @@ AGENTS.md
 .development-standards/POLICY.md
 .development-standards/manifest.json
 .superpowers/
+/.agent-runner/venv/
+/.agent-runner/logs/
+/.agent-runner/state/
 
 # Package CI already validates standards on pushes and pull requests.
 /.github/workflows/development-standards.yml

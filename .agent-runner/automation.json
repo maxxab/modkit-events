@@ -1,0 +1,14 @@
+{
+  "schema_version": 1,
+  "repository": "maxxab/modkit-events",
+  "target_branch": "main",
+  "runner_host": "DESKTOP-3CK36LV",
+  "approvers": ["maxxab"],
+  "documents": ["README.md"],
+  "required_checks": ["pytest"],
+  "selection": {
+    "labels": [],
+    "priorities": [],
+    "max_candidates": 1
+  }
+}
