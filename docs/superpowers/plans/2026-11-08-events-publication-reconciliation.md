@@ -33,7 +33,7 @@ The immutable operation is the original result authority; no unbounded history s
 - [x] Independently review source plus fresh isolated fixture/runner and no-E10 graph.
 - [x] Execute only accepted fresh sequential runtime; independent QA and exact cleanup acceptance.
 - [x] Update final evidence and obtain independent current-byte acceptance.
-- [ ] Commit locally after explicit index release; separate coordinator-generated changelog.
+- [x] Commit locally after explicit index release and regenerate the changelog separately.
 
 ## Verified outcomes and remaining limits
 The focused source selection passed126 tests. Separate independent review passed20 E27/G2 checks and found no blocking source issue. Source guards do not substitute for runtime evidence.
@@ -64,4 +64,17 @@ The reviewer traced E27, E28 validation, operation/history constraints, catalog 
 
 Prefix limitation: E27 implementation commit `a46e5f4` preserved the preceding 352,460-byte SQL prefix at that snapshot. The current complete migration no longer preserves that prefix byte-for-byte because later changes, including `e97efff`, modified `_json_to_j` to materialize bounded replay input. The reviewer verified that E27's function and revoke bytes remain unchanged from `a46e5f4`; this is not a claim of current whole-migration prefix identity.
 
-Concurrency remains NOT_RUN. This acceptance does not establish provider truth/durability, installation, complete migration/grant qualification, release qualification or live readiness. Historical UNKNOWNs and consumed scopes were not replayed or changed. No index release, staging, commit or push was performed. The separate checklist item above for local commit after explicit index release remains open.
+Concurrency remains NOT_RUN. This acceptance does not establish provider truth/durability, installation, complete migration/grant qualification, release qualification or live readiness. Historical UNKNOWNs and consumed scopes were not replayed or changed. At the time of this review, the index release and local commit were still pending.
+
+## Independent post-commit review
+
+On 2026-12-05, an independent reviewer accepted the E27 source and test files at
+`86ec193a2d2b3ad1bd0aeead33984b1b8311a969`. The reviewer verified that the
+committed SQL migration and E27 test file match the SHA-256 values above, and
+that the E27 function and revoke match the implementation commit `a46e5f4`.
+The evidence update was committed as `0c94d43`, followed by the generated
+changelog in `86ec193`. [Package CI](https://github.com/maxxab/modkit-events/actions/runs/47464569667)
+passed all 17 jobs on that revision.
+
+This was a read-only review of the committed files. Concurrency testing remains
+open, including same-event repeats and cross-event operation-ID races.
