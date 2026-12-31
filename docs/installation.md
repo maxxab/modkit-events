@@ -2,7 +2,7 @@
 
 ## Qualification state
 
-Install `modkit-events[native]==0.2.0` to include the pinned psycopg binary
+Install `modkit-events[native]==0.2.1` to include the pinned psycopg binary
 driver. The portable base package needs no database driver or Workers package.
 Workers 0.1.0 requires `modkit-events>=0.2,<0.3`. The supported test profile for
 the [hosted PostgreSQL checks](postgresql-ci.md) uses Linux CPython 3.13.5,

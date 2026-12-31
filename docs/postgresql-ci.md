@@ -54,6 +54,16 @@ unchanged.
    confirm E28 reports an absent publication. Acknowledge rollback, then
    commit, physically close the connection and verify that all lifecycle
    counters return to zero with no uncertain outcome.
+8. Seed one synthetic job under the owner. Use restricted logins for all
+   subsequent changes and observations. Let the server expire the claim,
+   reject a stale renewal and stage E13 recovery. Prove a rival E13 scan skips
+   the locked job. Roll back, check the original state, then commit recovery
+   and verify one history entry. Reacquire under a new fence and dispatch once.
+9. Let the second lease expire, recover the job to held and inject a lost
+   acknowledgement after the server commits. Verify that the managed checkout
+   refuses another root. Read E15, E19 and E21 independently to confirm the
+   held state, exactly one recovery transition per phase and the original
+   dispatch evidence. Exit the stopped process without reusing its ledger.
 
 The extended lane also checks three negative preflight cases: an unselected LOGIN
 owner, the runtime role selected as owner, and an already-installed target schema.

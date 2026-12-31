@@ -160,7 +160,7 @@ jobs:
           from release_verify import audit
           wheels = list(Path("dist").glob("*.whl"))
           assert len(wheels) == 1
-          audit(wheels[0], "modkit-events", "0.2.0")
+          audit(wheels[0], "modkit-events", "0.2.1")
           PY_AUDIT
       - name: Check a fresh outside-checkout installed package
         shell: bash

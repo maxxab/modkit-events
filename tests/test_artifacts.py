@@ -100,9 +100,9 @@ def test_standalone_installation_rejects_workers(monkeypatch):
 
     import modkit_events
 
-    monkeypatch.setattr(sys, "argv", ["check_installation.py", "0.2.0"])
+    monkeypatch.setattr(sys, "argv", ["check_installation.py", "0.2.1"])
     monkeypatch.setattr(sys, "prefix", str(Path(modkit_events.__file__).resolve().parents[2]))
-    monkeypatch.setattr(importlib.metadata, "version", lambda name: "0.2.0")
+    monkeypatch.setattr(importlib.metadata, "version", lambda name: "0.2.1")
     workers = SimpleNamespace(metadata={"Name": "modkit_workers"})
     monkeypatch.setattr(importlib.metadata, "distributions", lambda: [workers])
     with pytest.raises(AssertionError, match="sibling"):

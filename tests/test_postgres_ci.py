@@ -271,3 +271,33 @@ def test_native_installation_requires_the_exact_binary_driver():
         with pytest.raises(ValueError, match="driver"):
             module.require_native_driver(driver)
         setattr(target, attribute, original)
+
+
+def test_recovery_checks_distinguish_a_released_claim_and_an_uncertain_dispatch():
+    from types import SimpleNamespace
+    from uuid import UUID
+
+    module = load_script()
+    work_id = UUID(int=1)
+    dispatch_id = UUID(int=2)
+    item = SimpleNamespace(
+        work_id=work_id,
+        state="queued",
+        dispatch_id=None,
+        token=None,
+        ownership_revision=2,
+        attempt_count=0,
+        lease_until=None,
+    )
+    page = SimpleNamespace(items=(item,), visited=1, next_cursor=work_id, pass_exhausted=False)
+    module.check_recovered_page(page, work_id, 2, None)
+    with pytest.raises(AssertionError):
+        module.check_recovered_page(page, work_id, 2, dispatch_id)
+    item.state, item.dispatch_id, item.attempt_count = "held", dispatch_id, 1
+    module.check_recovered_page(page, work_id, 2, dispatch_id)
+    for field, bad in (("token", work_id), ("ownership_revision", 1), ("attempt_count", 0)):
+        previous = getattr(item, field)
+        setattr(item, field, bad)
+        with pytest.raises(AssertionError):
+            module.check_recovered_page(page, work_id, 2, dispatch_id)
+        setattr(item, field, previous)

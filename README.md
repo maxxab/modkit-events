@@ -15,7 +15,7 @@ pip install modkit-events
 pip install 'modkit-events[redis]'
 pip install 'modkit-events[sqlalchemy]' aiosqlite
 pip install 'modkit-events[pydantic]'
-pip install 'modkit-events[native]==0.2.0'  # Experimental PostgreSQL integration
+pip install 'modkit-events[native]==0.2.1'  # Restricted native PostgreSQL profile
 ```
 
 `modkit-events` works independently, with or without `modkit-workers` installed.
@@ -28,8 +28,9 @@ Workers companion tests; its default tests remain Workers-independent. The
 optional `native` extra installs psycopg binary 3.3.8. The managed PostgreSQL
 profile requires libpq 18.6. Keep this extra in an isolated environment when
 another service requires a different driver. Installation never contacts a
-database or runs migrations. Native recovery and production deployment remain
-experimental. See [PostgreSQL checks](docs/postgresql-ci.md) for exact coverage.
+database or runs migrations. For native jobs, see the
+[recovery operating procedure](docs/native-recovery.md#operating-procedure)
+and [PostgreSQL checks](docs/postgresql-ci.md) for the supported scope.
 
 The base package has no runtime dependencies. Adapters import only when explicitly
 requested. SQLAlchemy currently supports **SQLite 3.35+ only**; other dialects
@@ -354,14 +355,14 @@ python -m ruff format --check src tests examples scripts
 python -m mypy src/modkit_events --ignore-missing-imports
 python -m build
 python -m twine check dist/*
-python scripts/check_wheel.py dist/modkit_events-0.2.0-py3-none-any.whl
+python scripts/check_wheel.py dist/modkit_events-0.2.1-py3-none-any.whl
 ```
 
 With Go Task available, `task check` runs the local checks above. The tag
 workflow also verifies the exact release wheel against a disposable PostgreSQL
 17 database. It checks the driver identity, installation, grants, receipt,
-transaction identity, absent publication lookup, rollback, commit and physical
-connection close. The hosted tests cover fresh installations only. See the
+transaction identity, absent publication lookup, rollback, commit, physical
+connection close, stale ownership and recovery after lost acknowledgement. The hosted tests cover fresh installations only. See the
 [historical qualification record](docs/qualification/2026-11-09.md) for the
 limits of earlier tests.
 
@@ -386,7 +387,7 @@ release SHA before publication.
 The MIT license retains the original source copyright notice.
 
 
-## Experimental PostgreSQL installation
+## Explicit PostgreSQL installation
 
 This candidate includes initial/grants descriptors and a separately pinned
 owner-only six-bind receipt template. The inert migrations.read_owner_receipt
@@ -396,7 +397,7 @@ a 4096-byte bound and never executes SQL or finalizes transactions.
 
 See [installation responsibilities](docs/installation.md). Matching resources or
 E33 rows do not qualify installation, ACL integrity or business authority.
-Events 0.2.0 satisfies the Workers 0.1.0 requirement of `>=0.2,<0.3`.
+Events 0.2.1 satisfies the Workers 0.1.0 requirement of `>=0.2,<0.3`.
 Install compatible versions together with dependency resolution enabled and
 run `python -m pip check` in the resulting environment. Deployment requires
 separate verification of the application's roles, recovery and side effects.

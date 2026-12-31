@@ -32,8 +32,8 @@ and verified receipts identify the actual selected interpreter profile.
 Driver identity remains psycopg binary 3.3.8 /libpq180006. M13=761,
 R1=5252364 and R256=1344536844, the full17 limits, D2 and cleanup4096 are unchanged.
 Host simulated-3.13 tests prove branch logic only, not actual 3.13 compatibility.
-Independent source review and an immutable actual-3.13 product qualification
-packet remain gates before claiming support. Version strings/descriptive records
+The installed-wheel PostgreSQL job checks the exact 3.13.5 build before
+exercising real recovery pages. Version strings/descriptive records
 are not binary attestation. Issuance rechecks the profile; a verification record
 is process-local description, not transferable authority.
 
@@ -92,11 +92,40 @@ Events API minimum. Retire, prepare/reserve/pin cleanup, native close,
 acknowledge physical close, release cleanup, detach and dispose run serially.
 No cleanup is authorized over stopped/unknown ownership merely because slots exist.
 
+## Operating procedure
+
+1. Give the recovery process the reconciler role and authority over the entire
+   selected namespace. Check both installed component receipts with E33 before
+   enabling the Workers recovery loop. Stop on a missing or mismatched receipt.
+2. Run one bounded sweep at startup and repeatedly while the service is active.
+   Choose a repeat interval shorter than the allowable recovery delay. Serialize
+   calls within a process. A separate process can encounter a locked row and
+   skip it. Advance the cursor only after the transaction is acknowledged.
+   At exhaustion, start the next sweep from the beginning so skipped rows are
+   reconsidered. Track elapsed sweep time, last successful commit and held count.
+3. When a lease expires or a write returns PZ003, stop work for the old token.
+   Discard results that have lost their fence. E13 can requeue a claim that
+   never dispatched. A dispatched attempt moves to held with uncertain outcome.
+   Keep it held until an authorized operator reconciles the original effect.
+4. On an unconfirmed commit, stop the affected execution and retire the process.
+   Preserve the work ID, dispatch ID, cycle, attempt and last confirmed cursor.
+   From an independent authorized connection inspect E15 for current state,
+   E19 for recovery transitions and E21 for the original dispatch and request.
+   Never treat a missing response as proof of rollback or as permission to repeat
+   the handler. Resume from the last acknowledged cursor in a fresh process only
+   after reconciling durable state. Escalate unresolved outcomes for human review.
+5. For normal shutdown, stop accepting work, drain or roll back the active
+   transaction, acknowledge its receipt and release managed resources in the
+   order above. Give the host time to finish this sequence. After forced exit,
+   let the next sweep classify expired ownership from the database.
+
 ## Qualification boundaries
 
-The six test_native_recovery_* modules are connection-free. Their structural
-PGresult/driver substitutions are not production fallbacks. The native E13
-integration file is author-only opt-in source, excluded from source verification.
-Independent source/profile review, QA, full item/fault/rollback/commit native
-qualification and the separately owned Workers positive adapter remain required.
-No SQL/schema/catalog/dependency change or live native result is claimed.
+The installed-wheel check runs against a disposable PostgreSQL 17.11 database
+using CPython 3.13.5 on Linux x86_64. An owner seeds one canonical job without
+installing Workers. Restricted logins then claim, dispatch, reconcile and read
+its durable evidence. The check withholds the acknowledgement at the driver
+boundary after a real commit. It tests fail-stop handling and independent
+observation, without simulating a database outage. The companion Workers checks
+cover W01 admission and combined E33 startup. These tests make no guarantee
+about external side effects, backups, failover or other runtime profiles.
