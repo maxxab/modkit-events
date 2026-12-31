@@ -54,6 +54,8 @@
 - **retry:** preserve capped growth for tiny base delays ([a22849eaf96a](https://github.com/maxxab/modkit-events/commit/a22849eaf96aa3551d3db0e497606c041e35a0b2))
 - **events:** tighten selected raw validation contracts ([5d1f0bc49583](https://github.com/maxxab/modkit-events/commit/5d1f0bc495830fcf684209319ca6520cddcfe8d5))
 - **packaging:** allow reviewed test files in sdist ([2ca2e85cdf70](https://github.com/maxxab/modkit-events/commit/2ca2e85cdf70da4ef8124b7d90adc7257977f239))
+- **codec:** reject non-UTF-8 and unreplayable JSON envelopes ([772630a326c2](https://github.com/maxxab/modkit-events/commit/772630a326c2c5fb46784f0e997df7fa7e8722ff))
+- **packaging:** verify standalone and native Events installations before release ([a15884a26d1e](https://github.com/maxxab/modkit-events/commit/a15884a26d1ec0e372c6b6da7893779925408d67))
 
 ### Documentation
 
