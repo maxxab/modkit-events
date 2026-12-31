@@ -79,6 +79,7 @@
 - **runner:** document project-local setup and issue listing ([5b4cd2e0de21](https://github.com/maxxab/modkit-events/commit/5b4cd2e0de21febec5f52785582d07d78e5d8e41))
 - **events:** record E27 source review evidence ([0c94d43bc2ed](https://github.com/maxxab/modkit-events/commit/0c94d43bc2eda5b3a4a77ae53165ed3c4484b12c))
 - **events:** record E27 post-commit acceptance ([7aaac4e09968](https://github.com/maxxab/modkit-events/commit/7aaac4e0996852a01c333f10d645fdd7bfccbfb9))
+- **recovery:** distinguish current profile and restart cursor ownership ([47127ac8cc7c](https://github.com/maxxab/modkit-events/commit/47127ac8cc7c2815bd117d58ed8460d2291954d5))
 
 ### Testing
 
