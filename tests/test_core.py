@@ -86,3 +86,33 @@ def test_retry_tiny_base_keeps_growing_until_the_cap(base_delay, attempt, expect
 
 def test_retry_zero_base_stays_zero_for_an_arbitrarily_large_attempt():
     assert RetryPolicy(base_delay=0).delay(10**100) == 0
+
+
+@pytest.mark.parametrize("encoding", ["utf-16", "utf-16-le", "utf-32", "utf-32-be"])
+def test_codec_requires_utf8_on_input(encoding):
+    event = '{"event_id":"a","name":"demo","payload":{}}'
+    with pytest.raises(ValueError):
+        JsonCodec().decode(event.encode(encoding))
+
+
+@pytest.mark.parametrize(
+    "raw",
+    [
+        rb'{"event_id":"\ud800","name":"demo","payload":{}}',
+        rb'{"event_id":"e","name":"\udfff","payload":{}}',
+        rb'{"event_id":"e","name":"demo","payload":{"n":["\udfff"]}}',
+        rb'{"event_id":"e","name":"demo","payload":{},"metadata":{"\ud800":1}}',
+    ],
+)
+def test_codec_rejects_unpaired_surrogates_before_dispatch(raw):
+    with pytest.raises(ValueError):
+        JsonCodec().decode(raw)
+
+
+def test_codec_replays_valid_surrogate_pairs_and_escaped_backslashes():
+    codec = JsonCodec()
+    event = codec.decode(
+        rb'{"event_id":"e","name":"demo","payload":{"n":"\ud83d\ude00","s":"\\ud800"}}'
+    )
+    assert event.payload == {"n": "\U0001f600", "s": r"\ud800"}
+    assert codec.decode(codec.encode(event)) == event

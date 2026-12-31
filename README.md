@@ -55,7 +55,8 @@ metadata (including tracing), handler business rules and error classification.
 No implicit catalogs, service names, actor models or environment config are used.
 
 `JsonCodec(max_bytes=1048576, max_depth=32)` encodes UTF-8 JSON and checks both
-inbound and outbound size/depth. Duplicate JSON keys are rejected. Use application
+inbound and outbound size/depth. It rejects duplicate JSON keys, non-UTF-8
+input and unpaired Unicode surrogates before dispatch. Use application
 code to convert dates, enums, models or bytes before constructing an event.
 
 `Dispatcher.subscribe(name, async_handler)` invokes matching handlers in order.

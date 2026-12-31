@@ -9,6 +9,8 @@ from .models import Event
 def _plain(value: object, remaining: int) -> object:
     if remaining < 0:
         raise ValueError("JSON nesting exceeds configured depth")
+    if type(value) is str:
+        value.encode("utf-8")  # Escaped lone surrogates cannot be replayed.
     if isinstance(value, Mapping):
         return {key: _plain(item, remaining - 1) for key, item in value.items()}
     if isinstance(value, (tuple, list)):
@@ -19,6 +21,7 @@ def _plain(value: object, remaining: int) -> object:
 def _pairs(pairs):
     result = {}
     for key, value in pairs:
+        key.encode("utf-8")
         if key in result:
             raise ValueError("Duplicate JSON key")
         result[key] = value
@@ -55,10 +58,14 @@ class JsonCodec:
         if not isinstance(raw, bytes) or len(raw) > self.max_bytes:
             raise ValueError("Expected bytes within max_bytes")
         try:
-            value = json.loads(raw, parse_constant=_invalid_constant, object_pairs_hook=_pairs)
+            value = json.loads(
+                raw.decode("utf-8"), parse_constant=_invalid_constant, object_pairs_hook=_pairs
+            )
             if not isinstance(value, dict):
                 raise ValueError("Envelope must be a JSON object")
             event = Event(**value)
+            event.event_id.encode("utf-8")
+            event.name.encode("utf-8")
             _plain(event.payload, self.max_depth)
             _plain(event.metadata, self.max_depth)
             return event
