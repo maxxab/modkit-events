@@ -2,21 +2,13 @@
 
 ## Qualification state
 
-This candidate supplies immutable migration resources and an inert owner-receipt
-reader. Source/pure checks are not PostgreSQL installation, ACL, native parameter
-transport, wheel/sdist, installed-origin or release qualification. Native
-qualification remains blocked. A manifest or E33 row is not proof of readiness.
-No startup/import runs SQL, opens connections, creates roles, grants access,
-commits, rolls back or retries.
-
-The unpublished candidates are Events 0.2.0 and Workers 0.1.0; Workers requires
-modkit-events>=0.2,<0.3. Events has no Workers dependency. Base-only offline
-resolution, installed-origin and packaged-resource checks passed for the reviewed
-installation checkpoint, including Events-only environments. This does not qualify
-optional drivers, PostgreSQL installation or a later source revision. Ignoring
-dependencies or importing a checkout does not qualify an installed pair.
-See the [qualification record](qualification/2026-11-09.md) for exact revisions
-and remaining gates.
+Install `modkit-events[native]==0.2.0` to include the pinned psycopg binary
+driver. The portable base package needs no database driver or Workers package.
+Workers 0.1.0 requires `modkit-events>=0.2,<0.3`. The supported test profile for
+the [hosted PostgreSQL checks](postgresql-ci.md) uses Linux CPython 3.13.5,
+psycopg binary 3.3.8, libpq 18.6 and PostgreSQL 17.11. Other native profiles
+and full fault recovery require independent validation. Import and installation
+leave the database untouched.
 
 ## Trusted identities and rights
 
@@ -93,8 +85,8 @@ An earlier separately committed Events-only root is permitted only with acknowle
 compatible closure/receipt and verified Workers dependency preconditions.
 
 Native $1-$6 placeholders require a qualified parameter transport, never value
-interpolation or general SQL rewriting. Actual transport qualification is pending;
-the Python reader does not translate driver placeholders.
+interpolation or general SQL rewriting. The hosted installation checker uses
+psycopg RawCursor. The Python reader leaves driver placeholders untouched.
 
 Receipt insertion is owner-only. applied_at has no default and is omitted by E33;
 owner inspection validates the exact tuple and database timestamp. An inserted

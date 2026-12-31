@@ -169,8 +169,9 @@ jobs:
           STAGE="$RUNNER_TEMP/events-postgres-ci"
           mkdir "$STAGE"
           python -m venv "$STAGE/venv"
-          "$STAGE/venv/bin/python" -m pip install --no-deps dist/*.whl
-          "$STAGE/venv/bin/python" -m pip install 'psycopg[binary]==3.3.8'
+          wheel=(dist/*.whl)
+          "$STAGE/venv/bin/python" -m pip install "${wheel[0]}[native]"
+          "$STAGE/venv/bin/python" -m pip check
           cp scripts/check_postgres.py "$STAGE/check_postgres.py"
           cd "$STAGE"
           "$STAGE/venv/bin/python" -I -B check_postgres.py

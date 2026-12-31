@@ -161,11 +161,70 @@ jobs:
     - run: python scripts/release_verify.py test --directory release-input --project "$PROJECT" --sha "$SOURCE_SHA"
         --tag "$RELEASE_TAG" --manifest-sha "$MANIFEST_SHA" --redis
     if: github.repository == 'maxxab/modkit-events' && github.event_name == 'push' && github.ref_type == 'tag'
+  postgres-installation:
+    name: Verify PostgreSQL 17 against release wheel
+    needs: build
+    if: github.repository == 'maxxab/modkit-events' && github.event_name == 'push' && github.ref_type == 'tag'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    services:
+      postgres:
+        # Official 17.11-bookworm image, immutable multi-platform manifest.
+        image: postgres:17.11-bookworm@sha256:665dc7b37ac52a17e298511414c21d23ffa4e6a6ef6225b3e5d59c7afb35e994
+        env:
+          POSTGRES_USER: modkit_ci_bootstrap
+          POSTGRES_DB: modkit_events_ci
+          # Public disposable fixture value, never a real account credential.
+          POSTGRES_PASSWORD: modkit-ci-public-fixture-only
+          POSTGRES_INITDB_ARGS: --auth-host=scram-sha-256 --encoding=UTF8 --locale=C
+        ports: ['127.0.0.1:5432:5432']
+        options: >-
+          --health-cmd "pg_isready -U modkit_ci_bootstrap -d modkit_events_ci"
+          --health-interval 5s
+          --health-timeout 3s
+          --health-retries 10
+    env:
+      MODKIT_POSTGRES_TEST: events-installation-v1
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
+        with:
+          python-version: '3.13.5'
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333
+        with:
+          artifact-ids: ${{ needs.build.outputs.artifact_id }}
+          path: release-input
+          merge-multiple: true
+          digest-mismatch: error
+      - name: Verify manifest and artifact contents
+        env:
+          SOURCE_SHA: ${{ github.sha }}
+          RELEASE_TAG: ${{ github.ref_name }}
+          MANIFEST_SHA: ${{ needs.build.outputs.manifest_sha }}
+        run: >-
+          python scripts/release_verify.py verify --directory release-input --project modkit-events
+          --sha "$SOURCE_SHA" --tag "$RELEASE_TAG" --manifest-sha "$MANIFEST_SHA"
+      - name: Check a fresh outside-checkout installed package
+        shell: bash
+        run: |
+          set -euo pipefail
+          STAGE="$RUNNER_TEMP/events-postgres-ci"
+          mkdir "$STAGE"
+          python -m venv "$STAGE/venv"
+          wheel=(release-input/*.whl)
+          "$STAGE/venv/bin/python" -m pip install "${wheel[0]}[native]"
+          "$STAGE/venv/bin/python" -m pip check
+          cp scripts/check_postgres.py "$STAGE/check_postgres.py"
+          cd "$STAGE"
+          "$STAGE/venv/bin/python" -I -B check_postgres.py
   publish:
     needs:
     - build
     - test
     - redis
+    - postgres-installation
     runs-on: ubuntu-latest
     environment: pypi
     permissions:

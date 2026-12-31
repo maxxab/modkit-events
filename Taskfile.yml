@@ -1,0 +1,37 @@
+version: '3'
+
+tasks:
+  default:
+    cmds:
+      - task --list
+  setup:
+    desc: Install the pinned development dependencies into the active environment
+    cmds:
+      - python -m pip install -r requirements-dev.txt
+  lint:
+    desc: Check formatting, lint and public persistence types
+    cmds:
+      - python -m ruff check src tests examples scripts
+      - python -m ruff format --check src tests examples scripts
+      - python -m mypy src/modkit_events/persistence/errors.py tests/typecheck_persistence_boundaries.py --follow-imports=silent --warn-unused-ignores
+      - python -m mypy src/modkit_events --ignore-missing-imports --warn-unused-ignores
+  format:
+    desc: Format Python sources
+    cmds:
+      - python -m ruff format src tests examples scripts
+  test:
+    desc: Run source tests with any configured disposable fixtures
+    cmds:
+      - python -m pytest -q
+  build:
+    desc: Build the sdist and its wheel and check package metadata
+    cmds:
+      - python -m build
+      - python -m twine check dist/*.whl dist/*.tar.gz
+  check:
+    desc: Check source, build and verify clean wheel installations
+    cmds:
+      - task: lint
+      - task: test
+      - task: build
+      - python scripts/check_wheel.py dist/*.whl

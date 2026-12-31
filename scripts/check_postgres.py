@@ -323,6 +323,96 @@ def preflight_refusal(psycopg, initial, *, login, select, present):
     print("PASS installation preflight refusal:", login, "selected", select, "existing", present)
 
 
+def require_native_driver(driver):
+    if (
+        driver.__version__ != "3.3.8"
+        or driver.pq.__impl__ != "binary"
+        or driver.pq.version() != 180006
+    ):
+        raise ValueError("unexpected native driver profile")
+
+
+def native_transactions(psycopg):
+    """Exercise the installed managed runtime against this job's fresh schema."""
+    from modkit_events.persistence import managed_lifecycle as managed
+    from modkit_events.persistence import native_execution as issuer
+    from modkit_events.persistence import native_sync as native
+    from modkit_events.persistence.catalog import get_statement
+    from modkit_events.persistence.ledger import ExecutionLedger
+
+    ledger = ExecutionLedger()
+    managed.configure_managed_registry(
+        limits=managed.LifecycleLimits(
+            retained_cells=1,
+            admitted_live=1,
+            checkouts=1,
+            roots=1,
+            roots_per_checkout=1,
+            executions=1,
+            preparations=1,
+            preparations_per_execution=1,
+            prepare_bytes=4096,
+            prepare_bytes_per_execution=4096,
+            results=1,
+            results_per_ticket=1,
+            result_bytes=4194304,
+            result_bytes_per_ticket=4194304,
+            cleanup_bundles=1,
+            cleanup_bytes=4096,
+            construction_slots=2,
+        ),
+        execution_ledger=ledger,
+    )
+    execution = managed.reserve_execution(ledger)
+    login = "modkit_ci_runtime_login"
+    options = connection_options(login)
+    options["autocommit"] = False
+    connection = native.ManagedConnection.connect(execution_ledger=ledger, **options)
+    checkout = native.attach_native(connection, execution, execution_ledger=ledger)
+    xids = set()
+    for commit in (False, True):
+        root = native.start_root(checkout, execution_ledger=ledger)
+        selected_role(connection, psycopg, login)
+        xid = int(connection.execute("SELECT pg_current_xact_id()::text").fetchone()[0])
+        xids.add(xid)
+        for key, params, expected, size in (
+            ("E14", (), xid, 64),
+            ("E28", (b"ci-missing-event",), None, 4194304),
+        ):
+            preparation = issuer.prepare(
+                execution, get_statement(key), params, execution_ledger=ledger, capacity=4096
+            )
+            ticket = managed.admit(root, preparation, execution_ledger=ledger)
+            result = managed.reserve_result(ticket, size, execution_ledger=ledger)
+            issuer.execute(ticket, result, execution_ledger=ledger)
+            assert managed.read_result(result, execution_ledger=ledger) == expected
+            managed.release_result(result, execution_ledger=ledger)
+            managed.release_ticket(ticket, execution_ledger=ledger)
+            managed.release_preparation(preparation, execution_ledger=ledger)
+        if commit:
+            receipt = native.commit(root, execution_ledger=ledger)
+            outcome = managed.acknowledge_commit_result(receipt, execution_ledger=ledger)
+            assert outcome is managed.CommitOutcome.COMMITTED
+        else:
+            receipt = native.rollback(root, execution_ledger=ledger)
+            managed.acknowledge_root_end(receipt, execution_ledger=ledger)
+        managed.release_root(root, execution_ledger=ledger)
+    assert len(xids) == 2
+    managed.retire(checkout, execution_ledger=ledger)
+    intent = managed.prepare_cleanup(checkout, execution_ledger=ledger)
+    bundle = managed.reserve_cleanup(intent, 4096, execution_ledger=ledger)
+    permit = managed.pin_cleanup(bundle, execution_ledger=ledger)
+    receipt = native.close(permit, execution_ledger=ledger)
+    managed.acknowledge_physical_close(receipt, execution_ledger=ledger)
+    assert connection.closed
+    managed.release_cleanup(bundle, execution_ledger=ledger)
+    managed.detach_terminal(checkout, execution_ledger=ledger)
+    managed.dispose_execution(execution, execution_ledger=ledger)
+    assert not any(managed.capacity_snapshot(execution_ledger=ledger).values())
+    assert not ledger.uncertainty.present
+    print("PASS native E14 and absent E28, rollback, commit and physical close")
+
+
 def main():
     require_ci_environment(os.environ)
     if (
@@ -343,7 +433,7 @@ def main():
     if sys.prefix == sys.base_prefix or not origin.is_relative_to(prefix):
         raise ValueError("fresh outside-checkout installed package required")
     assert importlib.metadata.version("modkit-events") == "0.2.0"
-    assert psycopg.__version__ == "3.3.8"
+    require_native_driver(psycopg)
     (migration,) = manifest()
     initial, grants = (read_sql(migration, item) for item in migration.resources)
     assert migration.resources[0].path.endswith("0001_initial.sql")
@@ -382,6 +472,7 @@ def main():
         print("PASS installation, complete grants and six-bind receipt committed")
     preflight_refusal(psycopg, initial, login="modkit_ci_owner_login", select=True, present=True)
     restricted_checks(psycopg, values)
+    native_transactions(psycopg)
     print(
         "PASS synthetic installed-wheel PostgreSQL checks; migration:", migration.migration_digest
     )

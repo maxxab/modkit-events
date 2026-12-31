@@ -14,6 +14,8 @@ claims established by the local test run.
 pip install modkit-events
 pip install 'modkit-events[redis]'
 pip install 'modkit-events[sqlalchemy]' aiosqlite
+pip install 'modkit-events[pydantic]'
+pip install 'modkit-events[native]==0.2.0'  # Experimental PostgreSQL integration
 ```
 
 `modkit-events` works independently, with or without `modkit-workers` installed.
@@ -22,8 +24,12 @@ one-way: Workers requires Events; Events never requires Workers, including for
 its supported optional adapters, default tests and Events-only migration path.
 The reference application is not a package dependency.
 Workers owns its consumer integration tests. Events also has explicitly selected
-Workers companion tests; its default tests remain Workers-independent. Native
-PostgreSQL migrations and adapters remain unqualified for release.
+Workers companion tests; its default tests remain Workers-independent. The
+optional `native` extra installs psycopg binary 3.3.8. The managed PostgreSQL
+profile requires libpq 18.6. Keep this extra in an isolated environment when
+another service requires a different driver. Installation never contacts a
+database or runs migrations. Native recovery and production deployment remain
+experimental. See [PostgreSQL checks](docs/postgresql-ci.md) for exact coverage.
 
 The base package has no runtime dependencies. Adapters import only when explicitly
 requested. SQLAlchemy currently supports **SQLite 3.35+ only**; other dialects
@@ -351,12 +357,13 @@ python -m twine check dist/*
 python scripts/check_wheel.py dist/modkit_events-0.2.0-py3-none-any.whl
 ```
 
-Events 0.2.0 is an unpublished local candidate. The reviewed installation
-checkpoint passed base-package wheel/sdist, offline resolver, installed-origin
-and ZIP-resource checks. The command above is not evidence that the current
-source revision passed every release check. Native installation, optional drivers,
-service recovery and platform qualification remain open; see the
-[qualification record](docs/qualification/2026-11-09.md).
+With Go Task available, `task check` runs the local checks above. The tag
+workflow also verifies the exact release wheel against a disposable PostgreSQL
+17 database. It checks the driver identity, installation, grants, receipt,
+transaction identity, absent publication lookup, rollback, commit and physical
+connection close. The hosted tests cover fresh installations only. See the
+[historical qualification record](docs/qualification/2026-11-09.md) for the
+limits of earlier tests.
 
 The broad CI matrix tests portable behavior on current Python 3.12–3.15 across
 Linux, Windows and macOS. Recovery acceptance uses the deliberately finite
@@ -379,18 +386,26 @@ release SHA before publication.
 The MIT license retains the original source copyright notice.
 
 
-## Explicit PostgreSQL closure candidate
+## Experimental PostgreSQL installation
 
 This candidate includes initial/grants descriptors and a separately pinned
 owner-only six-bind receipt template. The inert migrations.read_owner_receipt
 helper always takes the verified Events Migration, even when retrieving the
 shared generic template for separately validated Workers identity. It enforces
-a4096-byte bound and never executes SQL or finalizes transactions.
+a 4096-byte bound and never executes SQL or finalizes transactions.
 
 See [installation responsibilities](docs/installation.md). Matching resources or
 E33 rows do not qualify installation, ACL integrity or business authority.
-Candidates remain **not installation-ready** pending restricted-role native
-qualification and final release checks. Events 0.2.0 satisfies Workers 0.1.0's
-Events>=0.2,<0.3 requirement in the reviewed base-only resolver lanes. Optional
-native/service dependencies require separate qualification; dependency-ignoring
-installations or checkout imports are not installed-pair evidence.
+Events 0.2.0 satisfies the Workers 0.1.0 requirement of `>=0.2,<0.3`.
+Install compatible versions together with dependency resolution enabled and
+run `python -m pip check` in the resulting environment. Deployment requires
+separate verification of the application's roles, recovery and side effects.
+
+### Rollback
+
+Stop event intake, drain consumers and preserve outstanding delivery IDs and
+receipts. Restore the previous application and its dependency lock together.
+A Workers application that requires Events 0.2 cannot use Events 0.1 alone.
+Keep durable records intact and reconcile uncertain commits and deliveries
+before resuming. Package rollback does not reverse schema changes or external
+effects.

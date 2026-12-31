@@ -251,3 +251,23 @@ def test_main_wires_only_the_three_reviewed_refusal_cases():
         {"login": "modkit_ci_runtime_login", "select": True, "present": False},
         {"login": "modkit_ci_owner_login", "select": True, "present": True},
     ]
+
+
+def test_native_installation_requires_the_exact_binary_driver():
+    from types import SimpleNamespace
+
+    module = load_script()
+    driver = SimpleNamespace(
+        __version__="3.3.8", pq=SimpleNamespace(__impl__="binary", version=lambda: 180006)
+    )
+    module.require_native_driver(driver)
+    for target, attribute, invalid in (
+        (driver, "__version__", "3.3.10"),
+        (driver.pq, "__impl__", "python"),
+        (driver.pq, "version", lambda: 180007),
+    ):
+        original = getattr(target, attribute)
+        setattr(target, attribute, invalid)
+        with pytest.raises(ValueError, match="driver"):
+            module.require_native_driver(driver)
+        setattr(target, attribute, original)

@@ -24,7 +24,12 @@ def main():
         metadata.version("modkit-events"),
         sys.argv[1],
     )
-    siblings = {"modkit-api-responses", "modkit-api-versioning", "modkit-diagnostics"}
+    siblings = {
+        "modkit-api-responses",
+        "modkit-api-versioning",
+        "modkit-diagnostics",
+        "modkit-workers",
+    }
     assert not any(
         dist.metadata["Name"].lower().replace("_", "-") in siblings
         for dist in metadata.distributions()

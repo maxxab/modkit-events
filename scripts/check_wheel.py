@@ -106,7 +106,7 @@ def main():
             if not extras:
                 run(
                     "-c",
-                    "import importlib.util; assert all(importlib.util.find_spec(n) is None for n in ('redis','sqlalchemy','pydantic'))",
+                    "import importlib.util; assert all(importlib.util.find_spec(n) is None for n in ('redis','sqlalchemy','pydantic','psycopg','modkit_workers'))",
                 )
             run("-m", "pip", "check")
             run("sample_app.py")

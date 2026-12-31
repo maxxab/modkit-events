@@ -29,8 +29,11 @@ unchanged.
 
 ## Checks
 
-1. Build and audit the current Events wheel, then install it in a new virtual
-   environment outside the checkout with pinned psycopg 3.3.8 and Python 3.13.5.
+1. Package CI builds and audits the current Events wheel. The release workflow
+   downloads and verifies the exact wheel and source archive against the build
+   manifest before allowing publication. Each workflow installs the wheel with
+   the `native` extra outside the checkout using Python 3.13.5, runs `pip check`
+   and confirms psycopg binary 3.3.8 with libpq 18.6.
 2. Verify installed origin and package resources. Execute the complete packaged
    initial and grants SQL under the selected non-login owner role in a transaction.
 3. Bind the six owner-receipt fields using psycopg RawCursor, retaining the original
@@ -45,6 +48,12 @@ unchanged.
    execution matrix, schema permissions and table/column denial. Exercise actual
    read wrappers, mutation-access denial, private-function denial and role-switch
    denial. Only runtime/reconciler may call E14; operator must be denied.
+
+7. Open a managed connection as the restricted runtime login. Across two
+   distinct transactions, compare E14 with the caller's transaction ID and
+   confirm E28 reports an absent publication. Acknowledge rollback, then
+   commit, physically close the connection and verify that all lifecycle
+   counters return to zero with no uncertain outcome.
 
 The extended lane also checks three negative preflight cases: an unselected LOGIN
 owner, the runtime role selected as owner, and an already-installed target schema.

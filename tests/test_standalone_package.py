@@ -105,3 +105,9 @@ assert not any(name.split('.')[0] == 'modkit_workers' for name in sys.modules)
         check=False,
     )
     assert result.returncode == 0, result.stdout + result.stderr
+
+
+def test_native_driver_is_explicit_and_matches_workers_without_installing_workers():
+    project = tomllib.loads((_ROOT / "pyproject.toml").read_text(encoding="utf-8"))["project"]
+    assert not project.get("dependencies")
+    assert project["optional-dependencies"].get("native") == ["psycopg[binary]==3.3.8"]

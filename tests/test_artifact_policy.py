@@ -28,9 +28,11 @@ METADATA = b"""Metadata-Version: 2.4
 Name: modkit-events
 Version: 0.1.0
 Requires-Python: >=3.12
+Provides-Extra: native
 Provides-Extra: pydantic
 Provides-Extra: redis
 Provides-Extra: sqlalchemy
+Requires-Dist: psycopg[binary]==3.3.8; extra == 'native'
 Requires-Dist: pydantic<3,>=2.14; extra == 'pydantic'
 Requires-Dist: redis<9,>=8.1; extra == 'redis'
 Requires-Dist: SQLAlchemy[asyncio]<3,>=2.1.6; extra == 'sqlalchemy'
@@ -416,6 +418,8 @@ class ArtifactPolicyTests(unittest.TestCase):
         variants = (
             METADATA.replace(b"Provides-Extra: redis\n", b""),
             METADATA.replace(b"Provides-Extra: redis\n", b"Provides-Extra: native\n"),
+            METADATA.replace(b"psycopg[binary]==3.3.8", b"psycopg==3.3.8"),
+            METADATA.replace(b"psycopg[binary]==3.3.8", b"psycopg[binary]>=3.3.8"),
             METADATA.replace(b"redis<9,>=8.1", b"redis>=8"),
             METADATA.replace(b"Requires-Dist: redis<9,>=8.1; extra == 'redis'\n", b""),
             METADATA.replace(b"; extra == 'redis'", b""),

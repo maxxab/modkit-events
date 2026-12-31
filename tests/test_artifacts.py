@@ -91,3 +91,19 @@ def test_installed_adapter_lane_requires_explicit_redis_service(tmp_path, monkey
     assert (ordinary / "tests/test_sqlalchemy.py").is_file()
     assert not (ordinary / "tests/test_redis.py").exists()
     assert (live / "tests/test_redis.py").is_file()
+
+
+def test_standalone_installation_rejects_workers(monkeypatch):
+    import importlib.metadata
+    import sys
+    from types import SimpleNamespace
+
+    import modkit_events
+
+    monkeypatch.setattr(sys, "argv", ["check_installation.py", "0.2.0"])
+    monkeypatch.setattr(sys, "prefix", str(Path(modkit_events.__file__).resolve().parents[2]))
+    monkeypatch.setattr(importlib.metadata, "version", lambda name: "0.2.0")
+    workers = SimpleNamespace(metadata={"Name": "modkit_workers"})
+    monkeypatch.setattr(importlib.metadata, "distributions", lambda: [workers])
+    with pytest.raises(AssertionError, match="sibling"):
+        checker.main()

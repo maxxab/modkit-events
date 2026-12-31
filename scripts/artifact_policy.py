@@ -220,6 +220,7 @@ REQUIRED_PACKAGE = PACKAGE_MEMBERS
 
 DEPENDENCIES = frozenset(
     {
+        ("psycopg", "binary", ("==3.3.8",), "native"),
         ("pydantic", "", ("<3", ">=2.14"), "pydantic"),
         ("redis", "", ("<9", ">=8.1"), "redis"),
         ("sqlalchemy", "asyncio", ("<3", ">=2.1.6"), "sqlalchemy"),
@@ -235,7 +236,7 @@ def require(condition: object, reason: str) -> None:
 def audit_metadata(metadata: Message) -> None:
     extras = metadata.get_all("Provides-Extra", [])
     require(
-        len(extras) == 3 and set(extras) == {"pydantic", "redis", "sqlalchemy"},
+        len(extras) == len(DEPENDENCIES) and set(extras) == {item[3] for item in DEPENDENCIES},
         "unexpected dependency extras",
     )
     dependencies = []
@@ -257,7 +258,7 @@ def audit_metadata(metadata: Message) -> None:
             )
         )
     require(
-        len(dependencies) == 3 and frozenset(dependencies) == DEPENDENCIES,
+        len(dependencies) == len(DEPENDENCIES) and frozenset(dependencies) == DEPENDENCIES,
         "unexpected dependency contract",
     )
 
