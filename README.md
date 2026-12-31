@@ -4,9 +4,13 @@ Application-neutral event envelopes, ordered async dispatch, duplicate-aware
 consumption, and optional Redis Streams / SQLAlchemy inbox-outbox adapters.
 MIT licensed. Python 3.12+; CI targets 3.12–3.15 on Linux, Windows and macOS.
 
-**Pre-release validation:** core and real SQLite tests run locally. Real Redis
-integration and the cross-platform matrix are release gates in hosted CI, not
-claims established by the local test run.
+The optional native job recovery profile uses PostgreSQL 17.11, Linux x86_64,
+CPython 3.13.5 with the GIL enabled and psycopg binary 3.3.8 with libpq 18.6.
+Use the [native operating procedure](docs/native-recovery.md#operating-procedure)
+for restricted roles, sweep scheduling and uncertain commits. The PostgreSQL
+profile covers database-local operations. External effects, PostgreSQL ORM
+adapters, high availability and other native runtime combinations are outside
+the verified scope.
 
 ## Install
 
@@ -208,9 +212,19 @@ cross-broker/database transaction and no implicit lease-renewal service.
 
 ## Native PostgreSQL transport status
 
-**Bounded W01/W02/W03/W04 native, helper and W05 dependency checks passed; full
-native qualification remains incomplete (NOT_READY).** The W01 submission and W02 status
-extension has passed independent source review and focused source validation. It uses the existing Events
+The 0.2.1 release workflow requires an installed-wheel check for schema
+installation, grants, managed E14 transaction IDs, an absent E28 publication,
+and E13 recovery. It exercises expired claims, stale renewals, concurrent
+scans, rollback, commit and a withheld acknowledgement. A dispatched job
+with an unknown outcome remains held. See [PostgreSQL CI](docs/postgresql-ci.md)
+for the exact fixture and [Workers](https://github.com/maxxab/modkit-workers)
+for end-to-end job admission and execution.
+
+### Historical transport checks
+
+The following notes describe earlier checkpoints and their original limits.
+The W01 submission and W02 status extension passed independent source review
+and focused source validation. It uses the existing Events
 controller and the caller's original READ COMMITTED root, with fixed statement
 profiles, bounded request/context retention, and fully validated typed results.
 It adds no second controller or Events dependency on Workers. This does not
@@ -318,9 +332,11 @@ check, containment and input-pin checks passed. These checks do not certify all
 logs. A separate disposition receipt confirms clean shutdown and non-force
 removal of the isolated fixture, with container and owned socket absence verified.
 
-Existing E14/E28 qualification remains separate. Production installation, final
-grants/manifests, installed artifacts, other drivers/platforms, broader native
-and scaling qualification, and release readiness remain unqualified.
+Those historical checks covered selected transport paths. The current installed
+artifact checks are described above. Production deployment, broader driver
+support and scaling require application-specific verification.
+
+### Companion tests
 
 Companion source checks require `MODKIT_EVENTS_WORKERS_TESTS=1` and an installed
 Workers package or an explicit Workers source `PYTHONPATH`. Unselected companion

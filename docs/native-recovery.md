@@ -112,8 +112,11 @@ No cleanup is authorized over stopped/unknown ownership merely because slots exi
    From an independent authorized connection inspect E15 for current state,
    E19 for recovery transitions and E21 for the original dispatch and request.
    Never treat a missing response as proof of rollback or as permission to repeat
-   the handler. Resume from the last acknowledged cursor in a fresh process only
-   after reconciling durable state. Escalate unresolved outcomes for human review.
+   the handler. After reconciling durable state, start a fresh process. Workers
+   starts its sweep from the beginning. A custom host may resume from a durable
+   cursor only if the corresponding commit was acknowledged. With no such
+   cursor, restart the sweep from the beginning. Escalate unresolved outcomes
+   for human review.
 5. For normal shutdown, stop accepting work, drain or roll back the active
    transaction, acknowledge its receipt and release managed resources in the
    order above. Give the host time to finish this sequence. After forced exit,
